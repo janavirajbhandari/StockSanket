@@ -1,6 +1,15 @@
 from django.core.management.base import BaseCommand
 from stocks.models import Stock
 import sys
+<<<<<<< HEAD
+=======
+import os
+sys.path.append(os.path.abspath("C:/Users/Bishal/Desktop/Final Project/StockSanket/nepse-data"))
+
+
+from nepse_data.utils import NepseData
+import pandas as pd
+>>>>>>> updated-work
 import os
 sys.path.append(os.path.abspath("C:/Users/Bishal/Desktop/Final Project/StockSanket/nepse-data"))
 

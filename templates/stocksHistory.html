@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
     <div class="overflow-x-auto bg-white shadow-lg rounded-lg p-4">
         <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
@@ -40,4 +41,33 @@
 
           </div>
     </div>
+=======
+<!-- templates/stocksHistory.html -->
+<div id="history-table-wrapper">
+    {% include "partials/history_table.html" %}
+>>>>>>> updated-work
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    function bindPaginationLinks() {
+        document.querySelectorAll(".history-page-link").forEach(link => {
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+                const page = this.dataset.page;
+                const symbol = "{{ stock.symbol }}";
+
+                fetch(`/stock/history_partial/?symbol=${symbol}&page=${page}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById("history-table-wrapper").innerHTML = data.html;
+                        bindPaginationLinks();  // Re-bind new pagination links
+                    })
+                    .catch(error => console.error("❌ Pagination error:", error));
+            });
+        });
+    }
+
+    bindPaginationLinks(); // Initial bind
+});
+</script>
