@@ -60,22 +60,39 @@
     .dropdown-menu.show {
         display: block;
     }
-</style>
 
-<!-- Mobile Menu Toggle Button -->
-<button id="mobile-menu-toggle" class="fixed top-4 right-4 z-50 p-2 rounded-md bg-blue-600 text-white lg:hidden">
-    <span class="material-icons">menu</span>
-</button>
+    /* Mobile nav dropdown styles */
+    #mobile-nav-menu {
+        display: none;
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: #E7E9F2;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    #mobile-nav-menu.show {
+        display: block;
+    }
+    @media (min-width: 1024px) {
+        #mobile-nav-menu { display: none !important; }
+    }
+</style>
 
 <!-- Top Navigation Bar -->
 <nav class="h-16 w-full bg-white border-b shadow-sm flex items-center px-6 justify-between fixed top-0 left-0 right-0 z-50">
-    <!-- Left Side: Logo -->
+    <!-- Left Side: Logo & Hamburger -->
     <div class="flex items-center space-x-3">
+        <!-- Hamburger for mobile -->
+        <button id="mobile-menu-toggle" class="lg:hidden p-2 rounded-md bg-blue-600 text-white focus:outline-none">
+            <span class="material-icons">menu</span>
+        </button>
         <img src="{% static 'logo.png' %}" class="h-14 w-70" alt="Logo">
     </div>
 
     <!-- Center: Search Bar -->
-    <div class="w-1/3 relative">
+    <div class="w-1/3 relative hidden lg:block">
         <div class="flex items-center bg-gray-100 px-3 py-2 rounded-lg shadow-sm">
             <span class="material-icons text-gray-500">search</span>
             <input type="text" id="stock-search" placeholder="Search by Symbol or Company Name" 
@@ -97,26 +114,26 @@
                     <span id="notif-count" 
                           class="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full px-1 hidden">0</span>
                 </button>
-
                 <!-- Notification Dropdown -->
                 <div id="notification-dropdown" 
                      class="hidden absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
                      style="display: none; right: -100px;">
                     <div class="flex justify-between items-center px-4 py-3 border-b">
                         <h3 class="font-semibold text-gray-800">Notifications</h3>
+                        <button id="clear-all-notifications" class="text-sm text-red-600 hover:text-red-800">
+                            Clear All
+                        </button>
                     </div>
                     <div id="notification-list" class="max-h-96 overflow-y-auto">
                         <!-- Notifications will be inserted here -->
                     </div>
                 </div>
             </div>
-
             <!-- User Profile -->
             <div class="relative">
                 <button type="button" id="user-menu-button" class="flex items-center space-x-2 focus:outline-none">
                     <span class="material-icons text-gray-700">account_circle</span>
                 </button>
-
                 <!-- User Dropdown Menu -->
                 <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
                     <div class="px-4 py-3 border-b">
@@ -137,7 +154,6 @@
                 Log In
             </a>
         {% endif %}
-
         <!-- Phone Number -->
         <div class="flex items-center">
             <span class="material-icons text-blue-600">call</span>
@@ -146,8 +162,30 @@
     </div>
 </nav>
 
-<!-- Sidebar (Fixed) -->
-<aside class="h-full min-h-screen w-29 border-r shadow-sm bg-[#E7E9F2] fixed top-16 left-0 flex flex-col overflow-y-auto z-50">
+<!-- Mobile Nav Dropdown (hidden on desktop) -->
+<div id="mobile-nav-menu" class="lg:hidden">
+    <ul class="flex flex-col py-4 px-6 space-y-2">
+        <li><a href="{% url 'home' %}" class="flex items-center py-2 px-2 rounded hover:bg-blue-100"><span class="material-icons">home</span><span class="ml-3">Home</span></a></li>
+        <li><a href="{% url 'stocks' %}" class="flex items-center py-2 px-2 rounded hover:bg-blue-100"><span class="material-icons">equalizer</span><span class="ml-3">Stocks</span></a></li>
+        <li><a href="{% url 'news' %}" class="flex items-center py-2 px-2 rounded hover:bg-blue-100"><span class="material-icons">article</span><span class="ml-3">News</span></a></li>
+        <li><a href="{% url 'compare_stocks' %}" class="flex items-center py-2 px-2 rounded hover:bg-blue-100"><span class="material-icons">compare_arrows</span><span class="ml-3">Compare</span></a></li>
+        <li><a href="{% url 'watchlists' %}" class="flex items-center py-2 px-2 rounded hover:bg-blue-100"><span class="material-icons">star</span><span class="ml-3">Watchlists</span></a></li>
+        {% if user.is_authenticated %}
+        <li>
+            <form method="POST" action="{% url 'logout' %}" class="w-full">
+                {% csrf_token %}
+                <button type="submit" class="flex items-center w-full py-2 px-2 rounded hover:bg-red-100 text-red-700">
+                    <span class="material-icons">logout</span>
+                    <span class="ml-3">Logout</span>
+                </button>
+            </form>
+        </li>
+        {% endif %}
+    </ul>
+</div>
+
+<!-- Sidebar (Desktop only, always below nav) -->
+<aside id="sidebar" class="h-full min-h-screen w-64 border-r shadow-sm bg-[#E7E9F2] fixed top-16 left-0 z-40 flex-col overflow-y-auto hidden lg:flex">
     <nav class="flex-1 px-4 mt-3">
         <ul>
             <li class="relative flex items-center py-3 px-4 my-1 font-medium rounded-md cursor-pointer transition hover:bg-gray-300 pl-3">
@@ -160,7 +198,6 @@
                 <a href="{% url 'stocks' %}" class="flex items-center w-full">
                     <span class="material-icons">equalizer</span>
                     <span class="ml-3">Stocks</span>
-                    <span class="material-icons ml-auto">arrow_drop_down</span>
                 </a>
             </li>
             <li class="relative flex items-center py-3 px-4 my-1 font-medium rounded-md cursor-pointer transition hover:bg-gray-300 pl-3">
@@ -182,7 +219,6 @@
                 </a>
             </li>
         </ul>
-
         {% if user.is_authenticated %}
         <div class="border-t flex p-4 mt-72 hover:bg-red-200 hover:text-red-900">
             <form method="POST" action="{% url 'logout' %}" class="w-full">
@@ -282,19 +318,19 @@ function searchStocks() {
         return;
     }
 
-    fetch(`/search-stocks/?q=${encodeURIComponent(query)}`)
+    fetch(`/ajax/search-stocks-for-home/?q=${encodeURIComponent(query)}`)
         .then(response => response.json())
         .then(data => {
             results.innerHTML = "";
-            if (data.length === 0) {
+            if (!data.results || data.results.length === 0) {
                 results.classList.add("hidden");
                 return;
             }
 
-            data.forEach(stock => {
+            data.results.forEach(stock => {
                 const a = document.createElement("a");
-                a.href = `/stocks/${stock.symbol}/`;
-                a.textContent = `${stock.symbol} — ${stock.name}`;
+                a.href = `/stockDetail/?symbol=${stock.symbol}`;
+                a.innerHTML = `<span class="font-semibold text-blue-600">(${stock.symbol})</span> ${stock.name}`;
                 results.appendChild(a);
             });
 
@@ -318,8 +354,25 @@ document.addEventListener("click", function(event) {
         results.classList.add("hidden");
     }
 });
+
+// Mobile nav dropdown toggle
+const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+const mobileNavMenu = document.getElementById('mobile-nav-menu');
+
+mobileMenuToggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    mobileNavMenu.classList.toggle('show');
+});
+
+// Hide mobile nav when clicking outside
+window.addEventListener('click', function(e) {
+    if (window.innerWidth < 1024) {
+        if (!mobileNavMenu.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
+            mobileNavMenu.classList.remove('show');
+        }
+    }
+});
 </script>
 
 <!-- Load notifications.js -->
-<script src="{% static 'js/notifications.js' %}"></script>
-    
+<!-- <script src="{% static 'js/notifications.js' %}"></script> -->

@@ -1,5 +1,5 @@
-import re
-import feedparser  
+# import re
+# import feedparser  
 import os
 import numpy as np
 import pandas as pd
@@ -20,83 +20,6 @@ from django.db.models import Q
 from .models import Stock 
 from django.conf import settings
 
-<<<<<<< HEAD
-
-import requests
-from bs4 import BeautifulSoup
-# company_id = models.IntegerField(null=True, blank=True)
-=======
->>>>>>> updated-work
-
-
-<<<<<<< HEAD
-def fetch_live_data_from_nepseapi(symbol):
-    try:
-        # ✅ Initialize combined_data at the start
-        combined_data = {}
-
-        # ✅ Fetch from PriceVolume
-        price_volume_url = "http://localhost:8001/PriceVolume"
-        price_volume_response = requests.get(price_volume_url, timeout=5)
-        price_volume_data = price_volume_response.json() if price_volume_response.status_code == 200 else []
-
-        # ✅ Fetch from LiveMarket
-        live_market_url = "http://localhost:8001/LiveMarket"
-        live_market_response = requests.get(live_market_url, timeout=5)
-        live_market_data = live_market_response.json() if live_market_response.status_code == 200 else []
-
-        # ✅ Fetch from SecurityDetails (for market cap, shares, 52-week high/low)
-        details_url = f"http://localhost:8001/CompanyDetails?symbol={symbol}"
-        try:
-            detail_response = requests.get(details_url, timeout=5)
-            if detail_response.status_code == 200:
-                detail_data = detail_response.json()
-                daily = detail_data.get("securityDailyTradeDto", {})
-                combined_data["businessDate"]=daily.get("businessDate")
-                combined_data["fifty_two_week_high"] = daily.get("fiftyTwoWeekHigh")
-                combined_data["fifty_two_week_low"] = daily.get("fiftyTwoWeekLow")
-                combined_data["market_cap"] = detail_data.get("marketCapitalization")
-                combined_data["public_shares"] = detail_data.get("publicShares")
-                combined_data["promoter_shares"] = detail_data.get("promoterShares")
-        except Exception as e:
-            print(f"⚠️ Error fetching SecurityDetails: {e}")
-
-        # ✅ Merge data from PriceVolume
-        for item in price_volume_data:
-            if item["symbol"].upper() == symbol.upper():
-                combined_data.update({
-                    "last_traded_price": item.get("lastTradedPrice"),
-                    "percentage_change": item.get("percentageChange"),
-                    "previous_close": item.get("previousClose"),
-                    "total_trade_quantity": item.get("totalTradeQuantity"),
-                })
-                break
-
-        # ✅ Merge data from LiveMarket
-        for item in live_market_data:
-            if item["symbol"].upper() == symbol.upper():
-                combined_data.update({
-                    "open_price": item.get("openPrice"),
-                    "high_price": item.get("highPrice"),
-                    "low_price": item.get("lowPrice"),
-                    "volume": item.get("totalTradeQuantity"),
-                    "total_trade_value": item.get("totalTradeValue"),
-                    "last_traded_price": item.get("lastTradedPrice"),  # overwrite if needed
-                    "percentage_change": item.get("percentageChange"),  # overwrite if needed
-                    "previous_close": item.get("previousClose"),  # overwrite if needed
-                })
-                break
-
-        if not combined_data:
-            print(f"⚠️ Symbol {symbol} not found in NEPSE API.")
-            return None
-
-        return combined_data
-
-    except Exception as e:
-        print(f"❌ Error fetching from NEPSE API: {str(e)}")
-        return None
-=======
 def ajax_search_stocks(request):
     query = request.GET.get('query', '').upper()
     if query:
@@ -144,8 +67,6 @@ def stock_history_partial(request):
 
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
->>>>>>> updated-work
-
 
 def fetch_live_data_from_nepseapi(symbol):
     try:
@@ -245,11 +166,6 @@ def fetch_live_data_from_nepseapi(symbol):
         print(f"❌ Error in fetch_live_data_from_nepseapi: {str(e)}")
         return {}
 
-<<<<<<< HEAD
-=======
-
-
->>>>>>> updated-work
 def calculate_nepse_start_date(timeframe):
     today = datetime.today()
     if timeframe == "1M":
@@ -266,10 +182,7 @@ def calculate_nepse_start_date(timeframe):
         return today - timedelta(days=10 * 365)
     return today - timedelta(days=30)
 
-
-
 import os
-
 
 import pandas as pd
 from datetime import datetime
@@ -285,7 +198,7 @@ import os, json
 from .models import Stock
 
 
-CSV_PATH = r"C:\Users\Bishal\Desktop\Final Project\StockSanket\merolagani_news.csv"
+CSV_PATH = r"C:\Users\Bishal\Desktop\Final Project - Copy\StockSanket\merolagani_news.csv"
 
 def mero_news_view(request):
     df = pd.read_csv(CSV_PATH)
@@ -328,6 +241,39 @@ def mero_news_view(request):
     return render(request, "news.html", {
         "news": page_obj,
         "trending": trending
+    })
+
+
+def fetch_blog_articles():
+    """
+    Fetches latest stock market blog articles from Yahoo Finance.
+    """
+    feed = feedparser.parse(YAHOO_FINANCE_BLOG_RSS)
+
+    articles = []
+    for entry in feed.entries[:12]:  # Fetch latest 12 articles for grid layout
+        image_url = None
+        if "media_content" in entry:
+            image_url = entry.media_content[0]["url"] if entry.media_content else None
+
+        articles.append({
+            "title": entry.title,
+            "link": entry.link,
+            "image": image_url,
+            "summary": entry.summary if "summary" in entry else "No summary available.",
+            "author": entry.author if "author" in entry else "Unknown",
+            "published_date": entry.published
+        })
+
+    return articles
+
+def blog_articles_view(request):
+    """
+    View to display latest blog articles.
+    """
+    articles = fetch_blog_articles()
+    return render(request, "articles.html", {
+        "articles": articles
     })
 
 
@@ -422,6 +368,12 @@ from .models import Watchlist
 def add_to_watchlist(request):
     if request.method == "POST":
         try:
+            if not request.user.is_authenticated:
+                return JsonResponse({
+                    "success": False,
+                    "message": "Please log in to add stocks to your watchlist."
+                }, status=401)
+
             data = json.loads(request.body)
 
             symbol = data.get("symbol")
@@ -434,18 +386,19 @@ def add_to_watchlist(request):
 
             print("🔍 Data received:", data)
 
-            if Watchlist.objects.filter(symbol=symbol).exists():
+            if Watchlist.objects.filter(user=request.user, symbol=symbol).exists():
                 return JsonResponse({
                     "success": True,
                     "message": f"{symbol} is already in your watchlist."
                 })
 
             Watchlist.objects.create(
+                user=request.user,
                 symbol=symbol,
                 company=company,
                 price=price,
                 volume=volume,
-                market_cap=int(float(str(market_cap).replace(",", ""))),  # 🛠 FIXED HERE
+                market_cap=int(float(str(market_cap).replace(",", ""))),
                 public_shares=public_shares,
                 week_52=week_52,
             )
@@ -464,7 +417,10 @@ def add_to_watchlist(request):
 
 
 def watchlist_view(request):
-    watchlist_stocks = Watchlist.objects.all()
+    if not request.user.is_authenticated:
+        return render(request, "watchlists.html", {"watchlist": []})
+
+    watchlist_stocks = Watchlist.objects.filter(user=request.user)
 
     watchlist_data = []
     for stock in watchlist_stocks:
@@ -489,10 +445,16 @@ def remove_from_watchlist(request):
     """
     if request.method == "POST":
         try:
+            if not request.user.is_authenticated:
+                return JsonResponse({
+                    "success": False,
+                    "message": "Please log in to remove stocks from your watchlist."
+                }, status=401)
+
             data = json.loads(request.body)
             symbol = data.get("symbol")
 
-            Watchlist.objects.filter(symbol=symbol).delete()
+            Watchlist.objects.filter(user=request.user, symbol=symbol).delete()
             return JsonResponse({"success": True})
 
         except Exception as e:
@@ -501,37 +463,6 @@ def remove_from_watchlist(request):
     return JsonResponse({"error": "Invalid request"}, status=400)
 
 
-def fetch_blog_articles():
-    """
-    Fetches latest stock market blog articles from Yahoo Finance.
-    """
-    feed = feedparser.parse(YAHOO_FINANCE_BLOG_RSS)
-
-    articles = []
-    for entry in feed.entries[:12]:  # Fetch latest 12 articles for grid layout
-        image_url = None
-        if "media_content" in entry:
-            image_url = entry.media_content[0]["url"] if entry.media_content else None
-
-        articles.append({
-            "title": entry.title,
-            "link": entry.link,
-            "image": image_url,
-            "summary": entry.summary if "summary" in entry else "No summary available.",
-            "author": entry.author if "author" in entry else "Unknown",
-            "published_date": entry.published
-        })
-
-    return articles
-
-def blog_articles_view(request):
-    """
-    View to display latest blog articles.
-    """
-    articles = fetch_blog_articles()
-    return render(request, "articles.html", {
-        "articles": articles
-    })
 
 
 
@@ -540,12 +471,7 @@ from django.core.paginator import Paginator
 from .models import Stock
 
 def StocksView(request):
-<<<<<<< HEAD
-    stocks = Stock.objects.all()
-    paginator = Paginator(stocks, 100)
-=======
     query = request.GET.get("q", "").strip()
->>>>>>> updated-work
     page = request.GET.get("page")
 
     stocks_queryset = Stock.objects.all()
@@ -571,7 +497,7 @@ def StocksView(request):
     })
 
 
-def get_stock_data(request, symbol): 
+def get_stock_data(request, symbol):
     try:
         # Validate symbol
         if not symbol or symbol.isspace():
@@ -581,24 +507,6 @@ def get_stock_data(request, symbol):
         timeframe = request.GET.get("timeframe", "1Y")
         start_date = calculate_nepse_start_date(timeframe)
 
-<<<<<<< HEAD
-        csv_path = os.path.join(BASE_DIR, "stock_history", f"{symbol}.csv")
-        
-        if os.path.exists(csv_path):
-            df = pd.read_csv(csv_path)
-        else:
-            # ✅ Fetch from API if CSV doesn't exist
-            api_url = f"http://localhost:8001/PriceVolumeHistory?symbol={symbol}"
-            response = requests.get(api_url, timeout=5)
-            if response.status_code != 200:
-                return JsonResponse({"error": f"No CSV found and API failed for {symbol}"}, status=404)
-
-            data = response.json()
-            if not data:
-                return JsonResponse({"error": f"No historical data found from API for {symbol}"}, status=404)
-
-            df = pd.DataFrame(data)
-=======
         # Get live market data using existing function
         live_data = fetch_live_data_from_nepseapi(symbol)
         if not live_data:
@@ -629,7 +537,6 @@ def get_stock_data(request, symbol):
             df = pd.read_csv(csv_path)
         else:
             return JsonResponse({"error": f"No historical data found for {symbol}"}, status=404)
->>>>>>> updated-work
 
         # Clean & transform
         df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
@@ -647,8 +554,6 @@ def get_stock_data(request, symbol):
         company = Stock.objects.filter(symbol=symbol).first()
         company_name = company.company_name if company else "N/A"
 
-<<<<<<< HEAD
-=======
         # Format market cap from live_data
         market_cap = "N/A"
         if live_data.get('market_cap'):
@@ -662,7 +567,6 @@ def get_stock_data(request, symbol):
                 volume = f"{int(stock_turnover_data['volume']):,}"
             if 'Turnover' in stock_turnover_data:  # Note the capital T in Turnover
                 turnover = f"{float(stock_turnover_data['Turnover']):,.2f}"
->>>>>>> updated-work
 
         return JsonResponse({
             "symbol": symbol,
@@ -699,7 +603,7 @@ import pandas as pd
 from .models import Stock
 
 def get_csv_index_from_link(link):
-    CSV_PATHs = r"C:\Users\Bishal\Desktop\Final Project\StockSanket\merolagani_news.csv"
+    CSV_PATHs = r"C:\Users\Bishal\Desktop\Final Project - Copy\StockSanket\merolagani_news.csv"
     try:
         
         df = pd.read_csv(CSV_PATHs)
@@ -730,12 +634,19 @@ def get_prediction_chart_data(symbol):
             data = json.load(f)
             print("✅ JSON file loaded. Keys:", data.keys())
 
-        # Make sure both keys exist
-        past = data.get("past_30_days", [])
-        predicted = data.get("predicted_7_days", [])
+        # Use the correct keys for your JSON
+        past = data.get("historical", [])
+        predicted = data.get("predicted", [])
+
+        # Sort both by date ascending
+        past = sorted(past, key=lambda x: x["date"])
+        predicted = sorted(predicted, key=lambda x: x["date"])
+
+        print("First 5 historical:", past[:5])
+        print("First 5 predicted:", predicted[:5])
 
         if not past and not predicted:
-            print("⚠️ No 'past_30_days' or 'predicted_7_days' in JSON.")
+            print("⚠️ No 'historical' or 'predicted' in JSON.")
             return []
 
         chart_data = []
@@ -762,7 +673,6 @@ def get_prediction_chart_data(symbol):
                     "predicted": True
                 })
 
-
         print(f"✅ Final chart data length: {len(chart_data)}")
         return chart_data
 
@@ -777,41 +687,40 @@ from django.utils.safestring import mark_safe
 
 def StockDetail(request):
     symbol = request.GET.get('symbol')  # <-- Get symbol from query parameters
-<<<<<<< HEAD
-    stock = get_object_or_404(Stock, symbol=symbol)
-=======
->>>>>>> updated-work
     try:
         stock_data = Stock.objects.filter(symbol=symbol.upper()).first()
         if not stock_data:
             return render(request, "stockDetail.html", {"error": "Stock not found"})
 
-<<<<<<< HEAD
-        live_data = fetch_live_data_from_nepseapi(stock_data.symbol)
-        if not live_data:
-            return render(request, "stockDetail.html", {"error": "Failed to fetch live NEPSE data."})
-
-        last_price = live_data.get("last_traded_price", "N/A")
-        previous_close = live_data.get("previous_close", "N/A")
-
-        try:
-            price_change = round(float(last_price) - float(previous_close), 2)
-            percentage_change = round((price_change / float(previous_close)) * 100, 2) if float(previous_close) != 0 else 0
-        except:
-            price_change = "-"
-            percentage_change = "-"
-
-
-=======
         # Get live data - will always return a dict, even if empty
         live_data = fetch_live_data_from_nepseapi(stock_data.symbol)
+
+        # Fallback for high, low, volume, turnover
+        csv_path = os.path.join(BASE_DIR, "stock_history", f"{stock_data.symbol.upper()}.csv")
+        fallback_data = {}
+        if os.path.exists(csv_path):
+            try:
+                df = pd.read_csv(csv_path)
+                latest_row = df.iloc[-1]
+                fallback_data = {
+                    "high": latest_row.get("High"),
+                    "low": latest_row.get("Low"),
+                    "volume": latest_row.get("Volume"),
+                    "turnover": latest_row.get("Turnover", None),
+                }
+            except Exception as e:
+                print(f"CSV fallback error: {e}")
+
+        high = live_data.get("high_price") or fallback_data.get("high")
+        low = live_data.get("low_price") or fallback_data.get("low")
+        volume = live_data.get("volume") or fallback_data.get("volume")
+        turnover = live_data.get("turnover") or fallback_data.get("turnover")
 
         # Calculate price changes if we have the necessary data
         last_price = live_data.get("last_traded_price")
         previous_close = live_data.get("previous_close")
         price_change = "-"
         percentage_change = "-"
->>>>>>> updated-work
 
         if last_price is not None and previous_close is not None:
             try:
@@ -824,36 +733,20 @@ def StockDetail(request):
 
         # Build stock info with fallbacks for missing data
         stock_info = {
-
             "symbol": stock_data.symbol,
             "company": stock_data.company_name,
-<<<<<<< HEAD
-            "price": last_price,
-            "price_change": price_change,
-            "percentage_change": percentage_change,
-            "volume": live_data.get("volume", "N/A"),
-            "previous_close": previous_close,
-            "high_low": f"{live_data.get('high_price', 'N/A')} / {live_data.get('low_price', 'N/A')}",
-            "week_52": f"{live_data.get('fifty_two_week_high', 'N/A')} / {live_data.get('fifty_two_week_low', 'N/A')}",
-            "market_cap": f"{int(live_data.get('market_cap', 0)):,}" if live_data.get("market_cap") else "N/A",
-            "public_shares": f"{int(live_data.get('public_shares', 0)):,}" if live_data.get("public_shares") else "N/A",
-            "promoter_shares": f"{int(live_data.get('promoter_shares', 0)):,}" if live_data.get("promoter_shares") else "N/A",                                                                                                          
-            "open_price": live_data.get("open_price", "N/A"),
-            "close_price": last_price,
-=======
             "price": last_price if last_price is not None else "N/A",
             "price_change": price_change,
             "percentage_change": percentage_change,
-            "volume": live_data.get("volume", "N/A"),
+            "volume": volume,
             "previous_close": previous_close if previous_close is not None else "N/A",
-            "high_low": f"{live_data.get('high_price', 'N/A')} / {live_data.get('low_price', 'N/A')}",
+            "high_low": f"{high} / {low}",
             "week_52": f"{live_data.get('fifty_two_week_high', 'N/A')} / {live_data.get('fifty_two_week_low', 'N/A')}",
             "market_cap": f"{int(live_data['market_cap']):,}" if live_data.get("market_cap") else "N/A",
             "public_shares": f"{int(live_data['public_shares']):,}" if live_data.get("public_shares") else "N/A",
             "promoter_shares": f"{int(live_data['promoter_shares']):,}" if live_data.get("promoter_shares") else "N/A",
             "open_price": live_data.get("open_price", "N/A"),
             "close_price": last_price if last_price is not None else "N/A",
->>>>>>> updated-work
             "trades": live_data.get("total_trade_quantity", "N/A"),
             "todays_amount": live_data.get("total_trade_value", "N/A"),
             "date": live_data.get("businessDate", "N/A"),
@@ -894,11 +787,7 @@ def StockDetail(request):
         try:
             df2 = pd.read_csv(csv_path)
             df2["date"] = pd.to_datetime(df2["Date"], errors="coerce")
-<<<<<<< HEAD
-            df2 = df2.sort_values("date", ascending=False)  # 🔁 Newest first
-=======
             df2 = df2.sort_values("date", ascending=False)
->>>>>>> updated-work
             df2 = df2.rename(columns={
                 "Open": "open_price",
                 "High": "high_price",
@@ -908,33 +797,25 @@ def StockDetail(request):
                 "Volume": "volume"
             })
             historical_data = df2.to_dict(orient="records")
-<<<<<<< HEAD
-
-            # ✅ Apply pagination here
-            paginator = Paginator(historical_data, 10)  # 10 records per page
-            page_number = request.GET.get("history_page")
-            page_obj = paginator.get_page(page_number)
-
-        except Exception as e:
-            print("⚠️ CSV read error:", e)
-            page_obj = []
-
-=======
             paginator = Paginator(historical_data, 10)
             page_number = request.GET.get("history_page")
             page_obj = paginator.get_page(page_number)
+
         except Exception as e:
             print("⚠️ CSV read error:", e)
             page_obj = []
->>>>>>> updated-work
 
         # Load sentiment data with proper error handling
         sentiment = {}
-        sentiment_path = os.path.join(BASE_DIR, "sentiment_data", "sentiment_all_stocks.json")
+        sentiment_path = os.path.join(BASE_DIR, "sentiment_data", "sentiment_all_stocks1.json")
         try:
             with open(sentiment_path, "r", encoding="utf-8") as f:
                 all_sentiments = json.load(f)
-                sentiment = all_sentiments.get("stocks", {}).get(symbol.upper(), {})
+                # Find the company by matching the symbol
+                for company_data in all_sentiments.values():
+                    if company_data.get("symbol", "").upper() == symbol.upper():
+                        sentiment = company_data
+                        break
         except Exception as e:
             print("⚠️ Sentiment file error:", e)
 
@@ -946,15 +827,17 @@ def StockDetail(request):
                 top_news.append({
                     "title": sentiment["top_positive_news"]["title"],
                     "link": sentiment["top_positive_news"]["link"],
-                    "timestamp": sentiment["top_positive_news"].get("date_str", ""),
-                    "tag": "positive"
+                    "timestamp": sentiment["top_positive_news"].get("date", ""),
+                    "tag": "positive",
+                    "csv_index": get_csv_index_from_link(sentiment["top_positive_news"]["link"])
                 })
             if sentiment.get("top_negative_news", {}).get("title"):
                 top_news.append({
                     "title": sentiment["top_negative_news"]["title"],
                     "link": sentiment["top_negative_news"]["link"],
-                    "timestamp": sentiment["top_negative_news"].get("date_str", ""),
-                    "tag": "negative"
+                    "timestamp": sentiment["top_negative_news"].get("date", ""),
+                    "tag": "negative",
+                    "csv_index": get_csv_index_from_link(sentiment["top_negative_news"]["link"])
                 })
 
             shown_links = {a["link"] for a in top_news}
@@ -964,12 +847,10 @@ def StockDetail(request):
                         "title": a.get("title", ""),
                         "link": a.get("link", "#"),
                         "timestamp": a.get("date", ""),
-                        "tag": a.get("sentiment", "")
+                        "tag": a.get("sentiment", ""),
+                        "csv_index": get_csv_index_from_link(a.get("link", ""))
                     })
 
-            # Add CSV Indexes
-            for article in top_news + extra_articles:
-                article["csv_index"] = get_csv_index_from_link(article["link"])
         except Exception as e:
             print("⚠️ Error processing news:", e)
 
@@ -989,10 +870,48 @@ def StockDetail(request):
             positive_percent = neutral_percent = negative_percent = 0
             top_sentiment_label, top_sentiment_value = "neutral", 0
 
+        # Prepare bar and line chart data
+        bar_labels = []
+        bar_data = {"positive": [], "neutral": [], "negative": []}
+        line_sentiment_labels = []
+        line_sentiment_scores = []
+
+        try:
+            # Sort articles by date
+            sorted_articles = sorted(sentiment.get("articles", []), key=lambda x: x.get("date", ""))
+            
+            # Prepare bar chart data
+            for article in sorted_articles:
+                date = article.get("date", "")
+                if date not in bar_labels:
+                    bar_labels.append(date)
+                    bar_data["positive"].append(0)
+                    bar_data["neutral"].append(0)
+                    bar_data["negative"].append(0)
+                
+                idx = bar_labels.index(date)
+                sentiment_type = article.get("sentiment", "neutral")
+                polarity = article.get("polarity", 0)
+                
+                if sentiment_type == "positive":
+                    bar_data["positive"][idx] = polarity
+                elif sentiment_type == "neutral":
+                    bar_data["neutral"][idx] = 0
+                else:
+                    bar_data["negative"][idx] = polarity
+
+            # Prepare line chart data
+            for article in sorted_articles:
+                line_sentiment_labels.append(article.get("date", ""))
+                line_sentiment_scores.append(article.get("polarity", 0))
+
+        except Exception as e:
+            print("⚠️ Error preparing chart data:", e)
+
         # Check watchlist status
         is_in_watchlist = False
         if request.user.is_authenticated:
-            is_in_watchlist = Watchlist.objects.filter(symbol=symbol.upper()).exists()
+            is_in_watchlist = Watchlist.objects.filter(user=request.user, symbol=symbol.upper()).exists()
 
         # Load prediction data with proper error handling
         prediction_chart_data = []
@@ -1013,27 +932,23 @@ def StockDetail(request):
         context = {
             "stock": stock_info,
             "historical_data": page_obj,
-<<<<<<< HEAD
-            "historical_chart_data": json.dumps(historical_chart_data),  # overview chart
-=======
             "historical_chart_data": json.dumps(historical_chart_data) if historical_chart_data else "[]",
->>>>>>> updated-work
             "positive_percent": positive_percent,
             "neutral_percent": neutral_percent,
             "negative_percent": negative_percent,
             "sentiment_label": sentiment.get("sentiment_label", "N/A"),
-            "bar_labels": json.dumps(sentiment.get("bar_labels", [])),
+            "bar_labels": json.dumps(bar_labels),
             "bar_data": {
-                "positive": json.dumps(sentiment.get("bar_data", {}).get("positive", [])),
-                "neutral": json.dumps(sentiment.get("bar_data", {}).get("neutral", [])),
-                "negative": json.dumps(sentiment.get("bar_data", {}).get("negative", [])),
+                "positive": json.dumps(bar_data["positive"]),
+                "neutral": json.dumps(bar_data["neutral"]),
+                "negative": json.dumps(bar_data["negative"]),
             },
-            "line_sentiment_scores": json.dumps(sentiment.get("line_sentiment_scores", [])),
-            "line_sentiment_labels": json.dumps(sentiment.get("line_sentiment_labels", [])),
+            "line_sentiment_scores": json.dumps(line_sentiment_scores),
+            "line_sentiment_labels": json.dumps(line_sentiment_labels),
             "top_news": top_news,
             "extra_news": extra_articles,
             "total_articles": sentiment.get("total_articles", 0),
-            "last_updated": sentiment.get("last_updated", "N/A"),
+            "last_updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "top_sentiment_label": top_sentiment_label,
             "top_sentiment_value": top_sentiment_value,
             "is_in_watchlist": is_in_watchlist,
@@ -1126,9 +1041,10 @@ def get_prediction_data(request, symbol):
             prediction_data = json.load(f)
             print(f"✅ JSON data loaded. Keys found: {list(prediction_data.keys())}")
         
-        predicted_days = prediction_data.get("predicted_7_days", [])
-        if not predicted_days and "past_30_days" in prediction_data:
-            past_days = prediction_data["past_30_days"]
+        # Use the correct key for your JSON
+        predicted_days = prediction_data.get("predicted", [])
+        if not predicted_days and "historical" in prediction_data:
+            past_days = prediction_data["historical"]
             predicted_days = past_days[-7:] if len(past_days) >= 7 else past_days
         
         print(f"📊 Found {len(predicted_days)} predicted days")

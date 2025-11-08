@@ -1,7 +1,6 @@
-
 from django.utils.timezone import now
-
 from django.db import models
+from django.contrib.auth.models import User
 
 # models.py
 from django.core.paginator import Paginator
@@ -24,7 +23,7 @@ class Stock(models.Model):
         return f"{self.symbol} - {self.company_name}"
 
 
-# ✅ Now it’s safe to reference Stock
+# ✅ Now it's safe to reference Stock
 class HistoricalStockData(models.Model):
     stock = models.ForeignKey(Stock, related_name="historical_data", on_delete=models.CASCADE)
     date = models.DateField(default=now)
@@ -60,7 +59,8 @@ class StockSentiment(models.Model):
 
 
 class Watchlist(models.Model):
-    symbol = models.CharField(max_length=10, unique=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='watchlists')
+    symbol = models.CharField(max_length=10)
     company = models.CharField(max_length=100)
     price = models.FloatField(default=0, null=True, blank=True)
     volume = models.BigIntegerField(default=0, null=True, blank=True)
@@ -69,8 +69,11 @@ class Watchlist(models.Model):
     market_cap = models.BigIntegerField(default=0, null=True, blank=True)
     added_on = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        unique_together = ['user', 'symbol']  # Make symbol unique per user
+
     def __str__(self):
-        return f"{self.company} ({self.symbol})"
+        return f"{self.company} ({self.symbol}) - {self.user.username}"
 
 
 

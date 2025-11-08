@@ -1,31 +1,31 @@
 <!-- stocksPrediction.html -->
 <div class="bg-white shadow-lg rounded-lg">
-  <div class="grid grid-cols-12 gap-8 items-start p-6">
+  <div class="flex flex-col md:grid md:grid-cols-12 gap-8 items-start p-6">
 
-    <!-- Stock Info -->
-    <div class="col-span-3 bg-white shadow-lg p-6 rounded-lg">
+    <!-- Stock Info (Table) -->
+    <div class="w-full md:col-span-4 bg-white shadow-lg p-6 rounded-lg mb-4 md:mb-0">
       <!-- Predicted Data Table -->
-      <div class="mt-1">
+      <div class="mt-1 w-full max-w-full">
         <h3 class="text-l font-semibold mb-4">7 Days Predicted Close Prices</h3>
-        <div class="overflow-x-auto">
-          <table class="min-w-full table-auto border-collapse border border-gray-300">
+        <div class="w-full max-w-5xl mx-auto">
+          <table class="w-full table-fixed border-collapse border border-gray-300 text-sm">
             <thead class="bg-gray-100">
               <tr>
-                <th class="px-6 py-3 border border-gray-300 text-left text-sm font-medium text-gray-700">Date</th>
-                <th class="px-6 py-3 border border-gray-300 text-left text-sm font-medium text-gray-700">Close</th>
+                <th class="px-6 py-3 border border-gray-300 text-left font-medium text-gray-700">Date</th>
+                <th class="px-6 py-3 border border-gray-300 text-left font-medium text-gray-700">Close</th>
               </tr>
             </thead>
             <tbody class="bg-white">
               {% if predicted_data %}
                 {% for row in predicted_data %}
                 <tr class="hover:bg-gray-50">
-                  <td class="px-6 py-4 border border-gray-300 text-sm text-gray-900">{{ row.date }}</td>
-                  <td class="px-6 py-4 border border-gray-300 text-sm text-gray-900">{{ row.close }}</td>
+                  <td class="px-6 py-4 border border-gray-300 text-gray-900">{{ row.date }}</td>
+                  <td class="px-6 py-4 border border-gray-300 text-gray-900">{{ row.close }}</td>
                 </tr>
                 {% endfor %}
               {% else %}
               <tr>
-                <td colspan="2" class="px-6 py-4 text-center text-sm text-gray-500">
+                <td colspan="2" class="px-6 py-4 text-center text-gray-500">
                   <div class="flex flex-col items-center justify-center space-y-2">
                     <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -42,9 +42,9 @@
     </div>
 
     <!-- Prediction Chart -->
-    <div class="col-span-9">
-      <div id="chart-tooltip-container" class="mb-2 text-sm"></div>
-      <div id="prediction-candlestick-chart" class="w-full h-[500px]" style="min-width: 800px;">
+    <div class="w-full md:col-span-6">
+      <div id="chart-tooltip-container" class="mb-2 text-xs md:text-sm"></div>
+      <div id="prediction-candlestick-chart" class="w-full h-[450px] min-w-0 max-w-full md:min-w-[800px] md:h-[500px]">
         <!-- Loading State -->
         <div id="chart-loading" class="flex items-center justify-center h-full">
           <div class="text-center">
@@ -64,32 +64,14 @@
       </div>
     </div>
   </div>
-
-  <!-- Line Graph Section -->
-  <div class="p-6 border-t">
-    <h3 class="text-xl font-semibold mb-4">Line Graph – Closing Price Forecast</h3>
-    <div class="bg-white p-6 rounded-lg shadow-lg">
-      <canvas id="line-forecast-chart" class="w-full h-[400px]"></canvas>
-    </div>
-  </div>  
-
-  <!-- Accuracy Comparison Section -->
-  <div class="p-6 border-t">
-    <h3 class="text-xl font-semibold mb-4">Prediction vs Actual – Last 10 Days</h3>
-    <div class="grid grid-cols-2 gap-6">
-      <!-- Left: Candlestick Chart -->
-      <div class="bg-white p-6 rounded-lg shadow-lg">
-        <h4 class="text-md font-semibold mb-2">Candlestick Accuracy</h4>
-        <div id="accuracy-candlestick-chart" class="w-full h-[400px]"></div>
-      </div>
-
-      <!-- Right: Line Graph -->
-      <div class="bg-white p-6 rounded-lg shadow-lg">
-        <h4 class="text-md font-semibold mb-2">Line Graph Accuracy</h4>
-        <canvas id="accuracy-line-chart" class="w-full h-[400px]"></canvas>
-      </div>
-    </div>
+ <!-- Line Graph Section -->
+ <div class="p-6 border-t overflow-x-auto">
+  <h3 class="text-xl font-semibold mb-4">Line Graph – Closing Price Forecast</h3>
+  <div class="bg-white p-6 rounded-lg shadow-lg min-w-0 max-w-full">
+    <canvas id="line-forecast-chart" class="w-full h-[250px] md:h-[400px] min-w-0 max-w-full"></canvas>
   </div>
+</div>  
+ 
 </div>
 
 <!-- Chart Data -->

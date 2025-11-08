@@ -1,3 +1,7 @@
+// Prevent double execution if script is loaded twice
+if (!window.__notificationsScriptLoaded) {
+window.__notificationsScriptLoaded = true;
+
 // Initialize notifications from localStorage or empty array if none exists
 const storedNotifications = localStorage.getItem('notifications');
 let notifications = storedNotifications ? JSON.parse(storedNotifications) : [];
@@ -111,19 +115,39 @@ function connectWebSocket() {
     };
 }
 
-// Initialize WebSocket connection when document is ready
+// Replace both DOMContentLoaded blocks with this single block:
 document.addEventListener("DOMContentLoaded", () => {
     console.log("🚀 Initializing notifications system");
     createToastContainer();
     renderNotifications();
     connectWebSocket();
-});
 
-// Reconnect WebSocket when page becomes visible
-document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-        console.log("📱 Page visible - checking WebSocket connection");
-        connectWebSocket();
+    // Add Clear All Notifications handler
+    const clearAllBtn = document.getElementById('clear-all-notifications');
+    if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', function() {
+            // Clear from localStorage
+            localStorage.removeItem('notifications');
+            notifications = [];
+            renderNotifications();
+
+            // Optionally, clear on backend too
+            fetch('/alerts/clear_notifications/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                }
+            });
+
+            // Show feedback
+            showToast({
+                symbol: '',
+                change: 0,
+                ltp: '',
+                timestamp: new Date().toLocaleTimeString(),
+                message: 'All notifications cleared!'
+            });
+        });
     }
 });
 
@@ -309,9 +333,25 @@ function renderNotifications() {
     }
 }
 
-// Initialize on page load
-document.addEventListener("DOMContentLoaded", () => {
-    console.log("🚀 Initializing notifications system");
-    createToastContainer();
-    renderNotifications();
-}); 
+// Add Clear All Notifications handler
+function getCSRFToken() {
+    const name = 'csrftoken';
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.startsWith(name + '=')) {
+            return decodeURIComponent(cookie.substring(name.length + 1));
+        }
+    }
+    return '';
+}
+
+// Reconnect WebSocket when page becomes visible
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        console.log("📱 Page visible - checking WebSocket connection");
+        connectWebSocket();
+    }
+});
+
+} // end guard 

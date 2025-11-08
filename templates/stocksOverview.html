@@ -1,6 +1,6 @@
 <!-- Tab Content Sections -->
 <div class="mt-6 p-4 bg-white shadow-lg rounded-lg">
-    <div class="grid grid-cols-12 gap-6 items-start">
+    <div class="flex flex-col md:grid md:grid-cols-12 gap-6 items-start">
       <!-- Header -->
         <!-- Stock Data Loader -->
         <div id="stock-loader" class="bg-white shadow-lg p-6 rounded-lg hidden" >
@@ -9,7 +9,7 @@
       </div>
   
       <!-- Stock Info -->
-      <div class="col-span-3 bg-white shadow-lg p-6 rounded-lg">
+      <div class="w-full md:col-span-3 bg-white shadow-lg p-6 rounded-lg mb-4 md:mb-0">
         <h2 class="text-2xl font-semibold mb-6">Stock Information</h2>
         <div id="stock-data-container" class="space-y-4 text-sm">
           <p><strong>Market Cap:</strong> {{ stock.market_cap|default:"N/A" }}</p>
@@ -26,16 +26,85 @@
         </div>
       </div>
 
-
-  
       <!-- Stock Chart -->
-      <div class="col-span-9">
-        <div class="flex justify-end mb-2 gap-2">
-          <button id="toggle-rsi" class="bg-blue-500 text-white text-xs px-3 py-1 rounded">RSI</button>
-          <button id="toggle-sma" class="bg-blue-500 text-white text-xs px-3 py-1 rounded">SMA</button>
+      <div class="w-full md:col-span-9">
+        <div class="flex flex-col md:flex-row justify-between mb-2 gap-2 text-xs md:text-base">
+          <!-- Left side controls -->
+          <div class="flex gap-2 mb-2 md:mb-0">
+            <!-- No zoom or drawing tools here -->
+          </div>
+
+          <!-- Right side controls -->
+          <div class="flex gap-2">
+            <div class="relative">
+              <button id="time-range-btn" class="bg-white border border-gray-300 text-gray-700 px-2 py-0.5 rounded flex items-center shadow-none hover:bg-gray-100 text-xs md:text-base">
+                <span>Time Range</span>
+                <span class="material-icons ml-1">arrow_drop_down</span>
+              </button>
+              <div id="time-range-dropdown" class="hidden absolute right-0 mt-1 bg-white shadow-lg rounded-md z-50 w-48">
+                <div class="p-2 space-y-1">
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="1D">1 Day</button>
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="1W">1 Week</button>
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="1M">1 Month</button>
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="3M">3 Months</button>
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="6M">6 Months</button>
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="1Y">1 Year</button>
+                  <button class="w-full text-left p-1 hover:bg-gray-100 rounded cursor-pointer" data-range="ALL">All Time</button>
+                </div>
+              </div>
+            </div>
+            <div class="relative">
+              <button id="indicators-dropdown-btn" class="bg-white border border-gray-300 text-gray-700 px-2 py-0.5 rounded flex items-center shadow-none hover:bg-gray-100 text-xs md:text-base">
+                <span>Technical Indicators</span>
+                <span class="material-icons ml-1">arrow_drop_down</span>
+              </button>
+              <div id="indicators-dropdown" class="hidden absolute right-0 mt-1 bg-white shadow-lg rounded-md z-50 w-56 min-w-[200px]">
+                <div class="p-2 space-y-1">
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="rsi">
+                    <input type="checkbox" id="toggle-rsi" class="form-checkbox">
+                    <label for="toggle-rsi">RSI (14)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="sma">
+                    <input type="checkbox" id="toggle-sma" class="form-checkbox">
+                    <label for="toggle-sma">SMA (14)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="ema">
+                    <input type="checkbox" id="toggle-ema" class="form-checkbox">
+                    <label for="toggle-ema">EMA (14)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="bb">
+                    <input type="checkbox" id="toggle-bb" class="form-checkbox">
+                    <label for="toggle-bb">Bollinger Bands (20,2)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="macd">
+                    <input type="checkbox" id="toggle-macd" class="form-checkbox">
+                    <label for="toggle-macd">MACD (12,26,9)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="vma">
+                    <input type="checkbox" id="toggle-vma" class="form-checkbox">
+                    <label for="toggle-vma">Volume MA (20)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="stoch">
+                    <input type="checkbox" id="toggle-stoch" class="form-checkbox">
+                    <label for="toggle-stoch">Stochastic (14,3)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="atr">
+                    <input type="checkbox" id="toggle-atr" class="form-checkbox">
+                    <label for="toggle-atr">ATR (14)</label>
+                  </div>
+                  <div class="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded cursor-pointer" data-indicator="obv">
+                    <input type="checkbox" id="toggle-obv" class="form-checkbox">
+                    <label for="toggle-obv">OBV</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+        <!-- Indicator Bar -->
+        <div id="indicator-bar" class="absolute left-0 right-0 z-20 p-1 bg-transparent text-xs flex flex-wrap gap-2" style="top: 0; pointer-events: none;"></div>
         <div id="chart-tooltip-container" class="mb-2 text-sm"></div>
-        <div id="candlestick-chart" style="height: 500px; width: 100%;"></div>
+        <div id="candlestick-chart" style="height: 500px; width: 100%; position: relative;"></div>
         <script id="chart-data" type="application/json">
           {{ historical_chart_data|safe }}
         </script>
@@ -83,11 +152,161 @@
             }
             return sma;
           }
-  
+
+          function calculateEMA(data, period) {
+            const k = 2 / (period + 1);
+            const ema = [];
+            let prevEma = data[0].close;
+            
+            for (let i = 0; i < data.length; i++) {
+              if (i < period - 1) {
+                ema.push({ time: data[i].time, value: null });
+                continue;
+              }
+              
+              const currentEma = (data[i].close - prevEma) * k + prevEma;
+              ema.push({ time: data[i].time, value: parseFloat(currentEma.toFixed(2)) });
+              prevEma = currentEma;
+            }
+            return ema;
+          }
+
+          function calculateBollingerBands(data, period, stdDev) {
+            const sma = calculateSMA(data, period);
+            const bands = {
+              upper: [],
+              middle: sma,
+              lower: []
+            };
+
+            for (let i = period - 1; i < data.length; i++) {
+              const slice = data.slice(i - period + 1, i + 1);
+              const mean = sma[i - period + 1].value;
+              const squaredDiffs = slice.map(d => Math.pow(d.close - mean, 2));
+              const variance = squaredDiffs.reduce((a, b) => a + b, 0) / period;
+              const standardDeviation = Math.sqrt(variance);
+
+              bands.upper.push({
+                time: data[i].time,
+                value: parseFloat((mean + standardDeviation * stdDev).toFixed(2))
+              });
+              bands.lower.push({
+                time: data[i].time,
+                value: parseFloat((mean - standardDeviation * stdDev).toFixed(2))
+              });
+            }
+            return bands;
+          }
+
+          function calculateMACD(data, fastPeriod = 12, slowPeriod = 26, signalPeriod = 9) {
+            const fastEMA = calculateEMA(data, fastPeriod);
+            const slowEMA = calculateEMA(data, slowPeriod);
+            const macdLine = [];
+            const signalLine = [];
+            const histogram = [];
+
+            // Calculate MACD Line
+            for (let i = 0; i < data.length; i++) {
+              if (fastEMA[i].value === null || slowEMA[i].value === null) {
+                macdLine.push({ time: data[i].time, value: null });
+                continue;
+              }
+              const macdValue = fastEMA[i].value - slowEMA[i].value;
+              macdLine.push({ time: data[i].time, value: parseFloat(macdValue.toFixed(2)) });
+            }
+
+            // Calculate Signal Line (EMA of MACD)
+            const signalEMA = calculateEMA(macdLine.filter(d => d.value !== null), signalPeriod);
+            let signalIndex = 0;
+
+            for (let i = 0; i < data.length; i++) {
+              if (macdLine[i].value === null) {
+                signalLine.push({ time: data[i].time, value: null });
+                histogram.push({ time: data[i].time, value: null });
+                continue;
+              }
+              signalLine.push(signalEMA[signalIndex]);
+              histogram.push({
+                time: data[i].time,
+                value: parseFloat((macdLine[i].value - signalEMA[signalIndex].value).toFixed(2))
+              });
+              signalIndex++;
+            }
+
+            return { macdLine, signalLine, histogram };
+          }
+
+          function calculateVolumeMA(data, period) {
+            const vma = [];
+            for (let i = period - 1; i < data.length; i++) {
+              const sum = data.slice(i - period + 1, i + 1).reduce((acc, val) => acc + (val.volume || 0), 0);
+              vma.push({ time: data[i].time, value: parseFloat((sum / period).toFixed(2)) });
+            }
+            return vma;
+          }
+
+          function calculateStochastic(data, kPeriod = 14, dPeriod = 3) {
+            const stoch = [];
+            for (let i = kPeriod - 1; i < data.length; i++) {
+              const slice = data.slice(i - kPeriod + 1, i + 1);
+              const high = Math.max(...slice.map(d => d.high));
+              const low = Math.min(...slice.map(d => d.low));
+              const close = data[i].close;
+              const k = ((close - low) / (high - low)) * 100;
+              stoch.push({ time: data[i].time, value: parseFloat(k.toFixed(2)) });
+            }
+            return stoch;
+          }
+
+          function calculateATR(data, period = 14) {
+            const atr = [];
+            let prevClose = data[0].close;
+            
+            for (let i = 1; i < data.length; i++) {
+              const high = data[i].high;
+              const low = data[i].low;
+              const close = data[i].close;
+              
+              const tr1 = high - low;
+              const tr2 = Math.abs(high - prevClose);
+              const tr3 = Math.abs(low - prevClose);
+              const tr = Math.max(tr1, tr2, tr3);
+              
+              if (i >= period) {
+                const atrValue = tr / period;
+                atr.push({ time: data[i].time, value: parseFloat(atrValue.toFixed(2)) });
+              }
+              prevClose = close;
+            }
+            return atr;
+          }
+
+          function calculateOBV(data) {
+            const obv = [];
+            let prevObv = 0;
+            
+            for (let i = 1; i < data.length; i++) {
+              const close = data[i].close;
+              const prevClose = data[i - 1].close;
+              const volume = data[i].volume || 0;
+              
+              if (close > prevClose) {
+                prevObv += volume;
+              } else if (close < prevClose) {
+                prevObv -= volume;
+              }
+              
+              obv.push({ time: data[i].time, value: prevObv });
+            }
+            return obv;
+          }
+
           document.addEventListener("DOMContentLoaded", () => {
             const chartEl = document.getElementById("candlestick-chart");
             const scriptTag = document.getElementById("chart-data");
             const tooltip = document.getElementById("chart-tooltip-container");
+            const dropdownBtn = document.getElementById("indicators-dropdown-btn");
+            const dropdown = document.getElementById("indicators-dropdown");
   
             let rawData = JSON.parse(scriptTag.textContent.trim());
             const cleanData = rawData.filter(isValidRow);
@@ -106,39 +325,137 @@
             const candleSeries = chart.addCandlestickSeries();
             candleSeries.setData(cleanData);
   
+            // Volume Series with proper data
             const volumeSeries = chart.addHistogramSeries({
               color: '#26a69a',
               priceFormat: { type: 'volume' },
               priceScaleId: '',
               scaleMargins: { top: 0.8, bottom: 0 },
             });
-            volumeSeries.setData(cleanData.map(d => ({ time: d.time, value: d.volume || 0, color: d.close > d.open ? '#26a69a' : '#ef5350' })));
+            
+            // Ensure volume data is properly mapped
+            const volumeData = cleanData.map(d => ({
+              time: d.time,
+              value: typeof d.volume === 'number' ? d.volume : 0,
+              color: d.close > d.open ? '#26a69a' : '#ef5350'
+            }));
+            volumeSeries.setData(volumeData);
   
-            const rsiSeries = chart.addLineSeries({ color: '#FFA500', lineWidth: 1, title: 'RSI', visible: false });
-            const rsiData = calculateRSI(cleanData, 14);
-            rsiSeries.setData(rsiData);
-  
-            const smaSeries = chart.addLineSeries({ color: '#1E90FF', lineWidth: 1, title: 'SMA', visible: false });
-            const smaData = calculateSMA(cleanData, 14);
-            smaSeries.setData(smaData);
-  
-            document.getElementById("toggle-rsi").addEventListener("click", () => {
-              const visible = rsiSeries.options().visible;
-              rsiSeries.applyOptions({ visible: !visible });
+            // Initialize all indicators
+            const indicators = {
+              rsi: { series: chart.addLineSeries({ color: '#FFA500', lineWidth: 1, title: 'RSI', visible: false }), data: calculateRSI(cleanData, 14) },
+              sma: { series: chart.addLineSeries({ color: '#1E90FF', lineWidth: 1, title: 'SMA', visible: false }), data: calculateSMA(cleanData, 14) },
+              ema: { series: chart.addLineSeries({ color: '#FF1493', lineWidth: 1, title: 'EMA', visible: false }), data: calculateEMA(cleanData, 14) },
+              bb: {
+                upper: chart.addLineSeries({ color: '#FF0000', lineWidth: 1, title: 'Upper BB', visible: false }),
+                middle: chart.addLineSeries({ color: '#0000FF', lineWidth: 1, title: 'Middle BB', visible: false }),
+                lower: chart.addLineSeries({ color: '#FF0000', lineWidth: 1, title: 'Lower BB', visible: false }),
+                data: calculateBollingerBands(cleanData, 20, 2)
+              },
+              macd: {
+                macd: chart.addLineSeries({ color: '#0000FF', lineWidth: 1, title: 'MACD', visible: false }),
+                signal: chart.addLineSeries({ color: '#FF0000', lineWidth: 1, title: 'Signal', visible: false }),
+                histogram: chart.addHistogramSeries({ color: '#00FF00', title: 'Histogram', visible: false }),
+                data: calculateMACD(cleanData)
+              },
+              vma: { series: chart.addLineSeries({ color: '#800080', lineWidth: 1, title: 'Volume MA', visible: false }), data: calculateVolumeMA(cleanData, 20) },
+              stoch: { series: chart.addLineSeries({ color: '#FF00FF', lineWidth: 1, title: 'Stochastic', visible: false }), data: calculateStochastic(cleanData) },
+              atr: { series: chart.addLineSeries({ color: '#00FFFF', lineWidth: 1, title: 'ATR', visible: false }), data: calculateATR(cleanData) },
+              obv: { series: chart.addLineSeries({ color: '#008000', lineWidth: 1, title: 'OBV', visible: false }), data: calculateOBV(cleanData) }
+            };
+
+            // Set initial data for all indicators
+            Object.entries(indicators).forEach(([key, indicator]) => {
+              if (key === 'bb') {
+                indicator.upper.setData(indicator.data.upper);
+                indicator.middle.setData(indicator.data.middle);
+                indicator.lower.setData(indicator.data.lower);
+              } else if (key === 'macd') {
+                indicator.macd.setData(indicator.data.macdLine);
+                indicator.signal.setData(indicator.data.signalLine);
+                indicator.histogram.setData(indicator.data.histogram);
+              } else {
+                indicator.series.setData(indicator.data);
+              }
+            });
+
+            // Dropdown toggle
+            dropdownBtn.addEventListener('click', () => {
+              dropdown.classList.toggle('hidden');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+              if (!dropdownBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+              }
+            });
+
+            // Handle indicator toggles
+            document.querySelectorAll('#indicators-dropdown input[type="checkbox"]').forEach(checkbox => {
+              checkbox.addEventListener('change', (e) => {
+                const indicator = e.target.closest('[data-indicator]').dataset.indicator;
+                const visible = e.target.checked;
+
+                if (indicator === 'bb') {
+                  indicators.bb.upper.applyOptions({ visible: visible });
+                  indicators.bb.middle.applyOptions({ visible: visible });
+                  indicators.bb.lower.applyOptions({ visible: visible });
+                } else if (indicator === 'macd') {
+                  indicators.macd.macd.applyOptions({ visible: visible });
+                  indicators.macd.signal.applyOptions({ visible: visible });
+                  indicators.macd.histogram.applyOptions({ visible: visible });
+                } else {
+                  indicators[indicator].series.applyOptions({ visible: visible });
+                }
+              });
             });
   
-            document.getElementById("toggle-sma").addEventListener("click", () => {
-              const visible = smaSeries.options().visible;
-              smaSeries.applyOptions({ visible: !visible });
-            });
-  
+            const indicatorBar = document.getElementById("indicator-bar");
             chart.subscribeCrosshairMove(param => {
               const d = param.seriesData.get(candleSeries);
+              // --- Indicator Bar Update ---
+              let barContent = '';
               if (d) {
-                tooltip.innerHTML = `<div class="bg-white border p-2 rounded shadow inline-block">🕯️ <strong>OHLC</strong> | Open: ${d.open}, High: ${d.high}, Low: ${d.low}, Close: ${d.close}</div>`;
+                // OHLC always in tooltip
+                let tooltipContent = `<div class=\"bg-white border p-2 rounded shadow inline-block\">\n` +
+                  `🕯️ <strong>OHLC</strong> | Open: ${d.open}, High: ${d.high}, Low: ${d.low}, Close: ${d.close}`;
+                // Add volume if available
+                const volumeData = param.seriesData.get(volumeSeries);
+                if (volumeData && volumeData.value) {
+                  tooltipContent += `<br>📊 Volume: ${volumeData.value.toLocaleString()}`;
+                }
+                tooltipContent += '</div>';
+                tooltip.innerHTML = tooltipContent;
+                // Indicator bar: show all active indicators
+                Object.entries(indicators).forEach(([key, indicator]) => {
+                  if (key === 'bb' && indicator.upper.options().visible) {
+                    const upper = param.seriesData.get(indicator.upper);
+                    const middle = param.seriesData.get(indicator.middle);
+                    const lower = param.seriesData.get(indicator.lower);
+                    if (upper && middle && lower) {
+                      barContent += `<span class='text-red-500'>BB Upper: ${upper.value}</span>`;
+                      barContent += `<span class='text-blue-500'>BB Middle: ${middle.value}</span>`;
+                      barContent += `<span class='text-red-500'>BB Lower: ${lower.value}</span>`;
+                    }
+                  } else if (key === 'macd' && indicator.macd.options().visible) {
+                    const macd = param.seriesData.get(indicator.macd);
+                    const signal = param.seriesData.get(indicator.signal);
+                    if (macd && signal) {
+                      barContent += `<span class='text-blue-700'>MACD: ${macd.value}</span>`;
+                      barContent += `<span class='text-red-700'>Signal: ${signal.value}</span>`;
+                    }
+                  } else if (indicator.series && indicator.series.options().visible) {
+                    const value = param.seriesData.get(indicator.series);
+                    if (value) {
+                      barContent += `<span class='font-semibold' style='color:${indicator.series.options().color}'>${indicator.series.options().title}: ${value.value}</span>`;
+                    }
+                  }
+                });
               } else {
                 tooltip.innerHTML = "";
               }
+              indicatorBar.innerHTML = barContent;
             });
   
             chart.timeScale().fitContent();
@@ -150,19 +467,65 @@
             const dataContainer = document.getElementById("stock-data-container");
             const loader = document.getElementById("stock-loader");
 
-                if (dataContainer && loader) {
-                    dataContainer.style.display = "none";
-                    loader.style.display = "flex";
+            if (dataContainer && loader) {
+                dataContainer.style.display = "none";
+                loader.style.display = "flex";
 
-                    setTimeout(() => {
-                        loader.style.display = "none";
-                        dataContainer.style.display = "block";
-                    }, 600);
+                setTimeout(() => {
+                    loader.style.display = "none";
+                    dataContainer.style.display = "block";
+                }, 600);
+            }
+
+            // Chart controls
+            const timeRangeBtn = document.getElementById('time-range-btn');
+            const timeRangeDropdown = document.getElementById('time-range-dropdown');
+
+            // Time range controls
+            timeRangeBtn.addEventListener('click', () => {
+              timeRangeDropdown.classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('#time-range-dropdown button').forEach(button => {
+              button.addEventListener('click', (e) => {
+                const range = e.target.dataset.range;
+                const now = new Date();
+                let from;
+
+                switch(range) {
+                  case '1D':
+                    from = new Date(now.setDate(now.getDate() - 1));
+                    break;
+                  case '1W':
+                    from = new Date(now.setDate(now.getDate() - 7));
+                    break;
+                  case '1M':
+                    from = new Date(now.setMonth(now.getMonth() - 1));
+                    break;
+                  case '3M':
+                    from = new Date(now.setMonth(now.getMonth() - 3));
+                    break;
+                  case '6M':
+                    from = new Date(now.setMonth(now.getMonth() - 6));
+                    break;
+                  case '1Y':
+                    from = new Date(now.setFullYear(now.getFullYear() - 1));
+                    break;
+                  case 'ALL':
+                    chart.timeScale().fitContent();
+                    return;
                 }
+
+                chart.timeScale().setVisibleRange({
+                  from: from.getTime() / 1000,
+                  to: Date.now() / 1000
+                });
+                timeRangeDropdown.classList.add('hidden');
+              });
+            });
           });
         </script>
       </div>
-  
     </div>
-  </div>
+</div>
   

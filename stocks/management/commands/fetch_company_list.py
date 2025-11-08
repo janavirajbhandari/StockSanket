@@ -8,7 +8,7 @@ class Command(BaseCommand):
     help = 'Fetch and save companies from Nepse API'
 
     def handle(self, *args, **kwargs):
-        url = "http://localhost:8000/CompanyList"
+        url = "http://localhost:8001/CompanyList"
         response = requests.get(url)
         if response.status_code == 200:
             companies = response.json()

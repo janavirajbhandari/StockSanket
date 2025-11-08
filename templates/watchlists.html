@@ -13,187 +13,176 @@
   {% block content %}
   <div class="flex">
       {% include 'sidebar.html' %}
-
-      <!-- Main Content -->
-      <div class="p-10 w-full ml-40 mt-11">
-        {% if user.is_authenticated %}
-          <h1 class="text-[#001F7B] text-3xl font-bold mb-4">Watchlist</h1>
-          
-          <!-- Search & Add Section -->
-          <div class="flex items-center space-x-3 mb-6">
-              <input type="text" 
-                     id="watchlist-search" 
-                     placeholder="Search by Symbol..." 
-                     class="border border-gray-300 px-4 py-2 rounded-md w-96 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <button onclick="clearSearch()" class="bg-gray-300 px-4 py-2 rounded-md hover:bg-gray-400">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                  </svg>
-              </button>
-          </div>
-
-          <!-- Tabs (General, Forecast, Performance) -->
-          <div class="border-b rounded-lg p-3">
-              <ul class="flex space-x-6">
-                  <li class="tab-link py-2 px-4 cursor-pointer border-b-2 border-blue-600 text-blue-600 active hover:bg-gray-200 rounded-t-lg" data-tab="general">General</li>
-                  <li class="tab-link py-2 px-4 text-gray-600 cursor-pointer hover:bg-gray-200 rounded-t-lg" data-tab="forecast">Forecast</li>
-              </ul>
-          </div>
-
-          <!-- General Tab Content -->
-          <div id="general" class="tab-content">
-              <div class="mt-8 bg-white p-6 shadow-lg rounded-lg w-full relative">
-                  <!-- Loading Spinner (Inside table container) -->
-                  <div id="table-loading" class="absolute inset-0 bg-white bg-opacity-75 flex justify-center items-center z-10" style="display: none;">
-                      <div class="flex flex-col items-center">
-                          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                          <span class="mt-2 text-gray-600">Loading market data...</span>
-                      </div>
-                  </div>
-
-                  <div class="overflow-x-auto">
-                      <table class="min-w-full divide-y divide-gray-200">
-                          <thead>
-                              <tr>
-                                  <th class="px-6 py-3 bg-gray-50 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider">Symbol</th>
-                                  <th class="px-6 py-3 bg-gray-50 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider">Price</th>
-                                  <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">Volume</th>
-                                  <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">Public Shares</th>
-                                  <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">52W High/Low</th>
-                                  <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">Market Cap</th>
-                                  <th class="px-6 py-3 bg-gray-50 text-center text-xs font-extrabold text-gray-700 uppercase tracking-wider">Action</th>
-                              </tr>
-                          </thead>
-                          <tbody id="watchlist-table-body" class="bg-white divide-y divide-gray-200">
-                              {% if watchlist %}
-                                  {% for stock in watchlist %}
-                                      <tr class="hover:bg-gray-50 transition-colors watchlist-row" data-symbol="{{ stock.symbol }}">
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
-                                              <a href="{% url 'stockDetail' %}?symbol={{ stock.symbol|urlencode }}">{{ stock.symbol }}</a>
-                                          </td>
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ stock.price|default:"N/A" }}</td>
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.volume|default:"N/A" }}</td>
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.public_shares|default:"N/A" }}</td>
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.week_52|default:"N/A" }}</td>
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.market_cap|default:"N/A" }}</td>
-                                          <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
-                                              <button onclick="showDeleteConfirmation('{{ stock.symbol }}')" class="text-red-600 hover:text-red-800">
-                                                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                      <path d="M3 6h18"></path>
-                                                      <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
-                                                      <line x1="10" y1="11" x2="10" y2="17"></line>
-                                                      <line x1="14" y1="11" x2="14" y2="17"></line>
-                                                  </svg>
-                                              </button>
-                                          </td>
-                                      </tr>
-                                  {% endfor %}
-                              {% else %}
-                                  <tr id="no-stocks-row">
-                                      <td colspan="7" class="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
-                                          No stocks in your watchlist. Click "Add to Watchlist" to add stocks.
-                                      </td>
-                                  </tr>
-                              {% endif %}
-                          </tbody>
-                      </table>
-                  </div>
-              </div>
-          </div>
-
-<<<<<<< HEAD
-          <!-- Forecast Tab Content (Hidden Initially) -->
-          <div id="forecast" class="tab-content hidden bg-blue-100 p-6 rounded-lg shadow-md">
-              <h2 class="text-lg font-semibold text-gray-800">Forecast Data</h2>
-              <p class="text-gray-600">Stock forecast predictions will be displayed here.</p>
-=======
-          <!-- Forecast Tab Content -->
-          <div id="forecast" class="tab-content hidden">
-              <div class="mt-8 bg-white p-6 shadow-lg rounded-lg w-full relative">
-                  <!-- Loading Spinner -->
-                  <div id="forecast-loading" class="absolute inset-0 bg-white bg-opacity-75 flex justify-center items-center z-10">
-                      <div class="flex flex-col items-center">
-                          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                          <span class="mt-2 text-gray-600">Loading forecast data...</span>
-                      </div>
-                  </div>
-
-
-                  <div class="overflow-x-auto">
-                      <table class="min-w-full divide-y divide-gray-200">
-                          <thead>
-                              <tr>
-                                  <th class="px-6 py-3 bg-gray-50 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider">Symbol</th>
-                                  {% for i in "1234567" %}
-                                      <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">
-                                          Day {{ forloop.counter }}
-                                      </th>
-                                  {% endfor %}
-                              </tr>
-                              <tr class="bg-gray-100">
-                                  <th class="px-6 py-2 text-left text-xs font-extrabold text-gray-700">Current Price</th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-1"></th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-2"></th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-3"></th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-4"></th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-5"></th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-6"></th>
-                                  <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-7"></th>
-                              </tr>
-                          </thead>
-                          <tbody id="forecast-table-body" class="bg-white divide-y divide-gray-200">
-                              <!-- Forecast data will be populated here -->
-                          </tbody>
-                      </table>
-                  </div>
-              </div>
->>>>>>> updated-work
-          </div>
-      </div>
-
-      {% else %}
-      <!-- Blurred Locked View -->
-      <div class="relative">
-          <div class="opacity-30 pointer-events-none blur-sm select-none">
-              <!-- Entire blurred content goes here -->
-              <!-- Search & Tabs + Table Section -->
-              <div class="flex items-center space-x-3 mb-6">
-                  <input type="text" placeholder="Add Stock To Watchlist.." class="border border-gray-300 px-4 py-2 rounded-md w-96 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <button class="bg-gray-300 px-4 py-2 rounded-md">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                      </svg>
-                  </button>
-              </div>
-
-              <!-- Tabs -->
-              <div class="border-b rounded-lg p-3">
-                  <ul class="flex space-x-6">
-                      <li class="py-2 px-4 border-b-2 border-blue-600 text-blue-600 rounded-t-lg">General</li>
-                      <li class="py-2 px-4 text-gray-600 rounded-t-lg">Forecast</li>
-        
-                  </ul>
-              </div>
-
-              <!-- Table Placeholder -->
-              <div class="bg-white rounded-lg shadow-md p-4 mt-4">
-                  <p class="text-gray-500">Your watchlist is locked. Please log in to view details.</p>
-              </div>
-          </div>
-
-          <!-- Overlay with Lock -->
-          <div class="absolute inset-0 flex items-center justify-center z-10">
-            <div class="text-center">
-                <span class="material-icons text-gray-700 text-6xl mb-4 mt-64">lock</span>
-                <p class="text-gray-800 text-lg font-semibold">You must log in to access this feature.</p>
-                <a href="{% url 'login' %}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-                    Log In
-                </a>
+      <main class="flex-1 p-4 pt-20 transition-all duration-300 ml-0 lg:ml-64 w-full">
+          {% if user.is_authenticated %}
+            <h1 class="text-[#001F7B] text-3xl font-bold mb-4">Watchlist</h1>
+            
+            <!-- Search & Add Section -->
+            <div class="flex items-center space-x-3 mb-6">
+                <input type="text" 
+                       id="watchlist-search" 
+                       placeholder="Search by Symbol..." 
+                       class="border border-gray-300 px-4 py-2 rounded-md w-96 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="clearSearch()" class="bg-gray-300 px-4 py-2 rounded-md hover:bg-gray-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
-        </div>
-      </div>
-  {% endif %}
 
+            <!-- Tabs (General, Forecast, Performance) -->
+            <div class="border-b rounded-lg p-3">
+                <ul class="flex space-x-6">
+                    <li class="tab-link py-2 px-4 cursor-pointer border-b-2 border-blue-600 text-blue-600 active hover:bg-gray-200 rounded-t-lg" data-tab="general">General</li>
+                    <li class="tab-link py-2 px-4 text-gray-600 cursor-pointer hover:bg-gray-200 rounded-t-lg" data-tab="forecast">Forecast</li>
+                </ul>
+            </div>
+
+            <!-- General Tab Content -->
+            <div id="general" class="tab-content">
+                <div class="mt-8 bg-white p-6 shadow-lg rounded-lg w-full relative">
+                    <!-- Loading Spinner (Inside table container) -->
+                    <div id="table-loading" class="absolute inset-0 bg-white bg-opacity-75 flex justify-center items-center z-10" style="display: none;">
+                        <div class="flex flex-col items-center">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                            <span class="mt-2 text-gray-600">Loading market data...</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider">Symbol</th>
+                                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">Volume</th>
+                                    <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">Public Shares</th>
+                                    <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">52W High/Low</th>
+                                    <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">Market Cap</th>
+                                    <th class="px-6 py-3 bg-gray-50 text-center text-xs font-extrabold text-gray-700 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="watchlist-table-body" class="bg-white divide-y divide-gray-200">
+                                {% if watchlist %}
+                                    {% for stock in watchlist %}
+                                        <tr class="hover:bg-gray-50 transition-colors watchlist-row" data-symbol="{{ stock.symbol }}">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
+                                                <a href="{% url 'stockDetail' %}?symbol={{ stock.symbol|urlencode }}">{{ stock.symbol }}</a>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ stock.price|default:"N/A" }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.volume|default:"N/A" }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.public_shares|default:"N/A" }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.week_52|default:"N/A" }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">{{ stock.market_cap|default:"N/A" }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                                                <button onclick="showDeleteConfirmation('{{ stock.symbol }}')" class="text-red-600 hover:text-red-800">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M3 6h18"></path>
+                                                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr id="no-stocks-row">
+                                        <td colspan="7" class="px-6 py-4 whitespace-nowrap text-sm text-center text-gray-500">
+                                            No stocks in your watchlist. Click "Add to Watchlist" to add stocks.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Tab Content -->
+            <div id="forecast" class="tab-content hidden">
+                <div class="mt-8 bg-white p-6 shadow-lg rounded-lg w-full relative">
+                    <!-- Loading Spinner -->
+                    <div id="forecast-loading" class="absolute inset-0 bg-white bg-opacity-75 flex justify-center items-center z-10">
+                        <div class="flex flex-col items-center">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                            <span class="mt-2 text-gray-600">Loading forecast data...</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-6 py-3 bg-gray-50 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider">Symbol</th>
+                                    {% for i in "1234567" %}
+                                        <th class="px-6 py-3 bg-gray-50 text-right text-xs font-extrabold text-gray-700 uppercase tracking-wider">
+                                            Day {{ forloop.counter }}
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                                <tr class="bg-gray-100">
+                                    <th class="px-6 py-2 text-left text-xs font-extrabold text-gray-700">Current Price</th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-1"></th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-2"></th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-3"></th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-4"></th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-5"></th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-6"></th>
+                                    <th class="px-6 py-2 text-right text-xs font-extrabold text-gray-700" id="date-7"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="forecast-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Forecast data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+          {% else %}
+          <!-- Blurred Locked View -->
+          <div class="relative">
+              <div class="opacity-30 pointer-events-none blur-sm select-none">
+                  <!-- Entire blurred content goes here -->
+                  <!-- Search & Tabs + Table Section -->
+                  <div class="flex items-center space-x-3 mb-6">
+                      <input type="text" placeholder="Add Stock To Watchlist.." class="border border-gray-300 px-4 py-2 rounded-md w-96 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                      <button class="bg-gray-300 px-4 py-2 rounded-md">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                          </svg>
+                      </button>
+                  </div>
+
+                  <!-- Tabs -->
+                  <div class="border-b rounded-lg p-3">
+                      <ul class="flex space-x-6">
+                          <li class="py-2 px-4 border-b-2 border-blue-600 text-blue-600 rounded-t-lg">General</li>
+                          <li class="py-2 px-4 text-gray-600 rounded-t-lg">Forecast</li>
+            
+                      </ul>
+                  </div>
+
+                  <!-- Table Placeholder -->
+                  <div class="bg-white rounded-lg shadow-md p-4 mt-4">
+                      <p class="text-gray-500">Your watchlist is locked. Please log in to view details.</p>
+                  </div>
+              </div>
+
+              <!-- Overlay with Lock -->
+              <div class="absolute inset-0 flex items-center justify-center z-10">
+                <div class="text-center">
+                    <span class="material-icons text-gray-700 text-6xl mb-4 mt-64">lock</span>
+                    <p class="text-gray-800 text-lg font-semibold">You must log in to access this feature.</p>
+                    <a href="{% url 'login' %}" class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                        Log In
+                    </a>
+                </div>
+            </div>
+          </div>
+      {% endif %}
+
+      </main>
   </div>
 
   <!-- Add this right after the table div -->

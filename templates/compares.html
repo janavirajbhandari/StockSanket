@@ -12,7 +12,7 @@
     {% block content %}
     <div class="flex">
         {% include 'sidebar.html' %}
-        <div class="p-10 w-full ml-40 mt-11">
+        <main class="flex-1 p-4 pt-20 transition-all duration-300 ml-0 lg:ml-64 w-full">
             <h1 class="text-[#001F7B] text-3xl font-bold mb-4">Compare Stocks</h1>
 
             <!-- Stock Comparison Bar -->
@@ -54,8 +54,7 @@
 
             <!-- Include Stock Comparison Table -->
             {% include 'partials/stock_comparison_table.html' %}
-
-        </div>
+        </main>
     </div>
 
     <script>
